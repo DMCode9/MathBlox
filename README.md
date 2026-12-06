@@ -46,7 +46,7 @@
 ## 🚀 Παίξε Online
 Μπορείς να παίξεις απευθείας στον browser (σε υπολογιστή, tablet ή κινητό):
 
-👉 **[Παίξε το Mathblox Online](https://dmcode9.github.io/MultiplicationsGame/)**
+👉 **[Παίξε το Mathblox Online](https://dmcode9.github.io/MathBlox/)**
 
 ## 📄 Άδεια
 Το έργο διατίθεται υπό την άδεια [MIT](LICENSE).
