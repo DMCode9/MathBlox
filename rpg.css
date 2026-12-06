@@ -343,12 +343,12 @@
 .rpg-move-pad {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .rpg-move-btn {
-  width: 64px;
-  height: 58px;
+  width: 56px;
+  height: 54px;
 }
 
 .rpg-jump-btn {

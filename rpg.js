@@ -1097,8 +1097,9 @@
   }
 
   function drawHero(sx, sy, time) {
+    ctx.globalAlpha = 1;
     if (hero.invulnTimer > 0 && Math.floor(time * 14) % 2 === 0) {
-      ctx.globalAlpha = 0.5;
+      ctx.globalAlpha = 0.55;
     }
 
     const isMoving = Math.abs(hero.vx) > 10 && hero.grounded;
@@ -1660,7 +1661,9 @@
             hero.y = 0;
             hero.vy = 0;
             hero.grounded = true;
-            hero.safeX = hero.x;
+            if (!isOverPit(hero.x - 18, lvl) && !isOverPit(hero.x + 18, lvl)) {
+              hero.safeX = hero.x;
+            }
           }
         } else if (hero.y > 160) {
           // Fell into pit / lava!
@@ -1668,14 +1671,14 @@
           levelDamageTaken += 1;
           sfx.playWrong();
           updateHud();
+          const respawnX = !isOverPit(hero.safeX, lvl) ? hero.safeX : 80;
+          hero.x = respawnX;
+          hero.y = 0;
+          hero.vy = 0;
+          hero.grounded = true;
+          hero.invulnTimer = 1.5;
           if (heroHp <= 0) {
             triggerSecondChance();
-          } else {
-            hero.x = Math.max(60, hero.safeX - 40);
-            hero.y = 0;
-            hero.vy = 0;
-            hero.grounded = true;
-            hero.invulnTimer = 1.5;
           }
         }
 
