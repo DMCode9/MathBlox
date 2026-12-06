@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mathblox</title>
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mathblox" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192x192.png" />
+  <link rel="apple-touch-icon" href="./icon-192x192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="rpg.css" />
+  <link rel="stylesheet" href="propaideia.css" />
+</head>
+<body>
+  <!-- 3D Canvas Container -->
+  <div id="game-container"></div>
+
+  <!-- Top HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-stats-bar">
+        <span class="hud-stat hearts-stat" aria-label="Ζωές">
+          <span id="hearts-display">❤️❤️❤️</span>
+        </span>
+        <span class="hud-divider" aria-hidden="true"></span>
+        <span class="hud-stat round-stat">
+          <span id="stage-label" class="hidden">Επίπεδο 1</span>
+          <span id="round-label">Γύρος 1</span>
+        </span>
+        <span class="hud-divider" aria-hidden="true"></span>
+        <span class="hud-stat score-stat">
+          <svg class="inline-svg gold-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M5 3h14v2h2a1 1 0 0 1 1 1v3a4 4 0 0 1-3.44 3.96A6.01 6.01 0 0 1 13 16.92V19h3a1 1 0 0 1 1 1v2H7v-2a1 1 0 0 1 1-1h3v-2.08a6.01 6.01 0 0 1-5.56-3.96A4 4 0 0 1 2 9V6a1 1 0 0 1 1-1h2V3Zm0 4H4v2a2 2 0 0 0 1.24 1.85A6.03 6.03 0 0 1 5 9V7Zm14 0v2c0 .65-.08 1.27-.24 1.85A2 2 0 0 0 20 9V7h-1Z"/>
+          </svg>
+          <strong id="score-display">0</strong>
+          <span class="hidden" id="hud-highscore">0</span>
+        </span>
+      </div>
+
+      <div class="hud-right-group">
+        <button id="pause-btn" type="button" class="icon-btn" aria-label="Παύση">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="4" width="4.5" height="16" rx="1.5" />
+            <rect x="13.5" y="4" width="4.5" height="16" rx="1.5" />
+          </svg>
+        </button>
+        <button id="mute-btn" type="button" class="icon-btn" aria-label="Ήχος">
+          <svg id="icon-sound-on" class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg id="icon-sound-off" class="icon-svg hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+            <line x1="22" y1="9" x2="16" y2="15" />
+            <line x1="16" y1="9" x2="22" y2="15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Question & Timer Banner -->
+    <div class="question-wrapper">
+      <div id="question-box" class="question-box">
+        <div class="question-header">
+          <div class="question-text" id="question-text" aria-live="polite">3 × 4 = ?</div>
+          <div class="timer-text" id="timer-text">5.0δ</div>
+        </div>
+        <div class="timer-bar-bg">
+          <div id="timer-bar-fill" class="timer-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feedback Popup -->
+    <div id="feedback-popup" class="feedback-popup hidden" role="status" aria-live="polite"></div>
+
+    <!-- Mobile / Touch Controls -->
+    <div id="mobile-controls" class="mobile-controls">
+      <div class="touch-hint" aria-hidden="true">← → Κίνηση &bull; ↑ Γρήγορα &bull; Esc Παύση</div>
+      <div class="dpad-grid">
+        <button id="btn-up" type="button" class="touch-btn dpad-up boost-btn" aria-label="Πάνω (Γρήγορα)">
+          <svg class="touch-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="18 15 12 9 6 15" />
+          </svg>
+        </button>
+        <button id="btn-left" type="button" class="touch-btn dpad-left" aria-label="Αριστερά">
+          <svg class="touch-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <button id="btn-right" type="button" class="touch-btn dpad-right" aria-label="Δεξιά">
+          <svg class="touch-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start Screen (Clean 90s Logo + Start + Corner Trophy & Settings) -->
+  <div id="start-screen" class="overlay-screen">
+    <div class="corner-actions">
+      <button id="rules-btn" type="button" class="corner-icon-btn purple-corner-btn" aria-label="Κανόνες παιχνιδιού">
+        <svg class="corner-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+      </button>
+      <button id="leaderboard-btn" type="button" class="corner-icon-btn gold-corner-btn" aria-label="Κορυφαίοι 10">
+        <svg class="corner-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M5 3h14v2h2a1 1 0 0 1 1 1v3a4 4 0 0 1-3.44 3.96A6.01 6.01 0 0 1 13 16.92V19h3a1 1 0 0 1 1 1v2H7v-2a1 1 0 0 1 1-1h3v-2.08a6.01 6.01 0 0 1-5.56-3.96A4 4 0 0 1 2 9V6a1 1 0 0 1 1-1h2V3Zm0 4H4v2a2 2 0 0 0 1.24 1.85A6.03 6.03 0 0 1 5 9V7Zm14 0v2c0 .65-.08 1.27-.24 1.85A2 2 0 0 0 20 9V7h-1Z"/>
+        </svg>
+      </button>
+      <button id="settings-btn" type="button" class="corner-icon-btn blue-corner-btn" aria-label="Ρυθμίσεις">
+        <svg class="corner-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+        </svg>
+      </button>
+    </div>
+    <div class="start-minimal">
+      <div class="logo-90s" aria-label="Mathblox">
+        <span class="logo-text" data-text="MATHBLOX">MATHBLOX</span>
+      </div>
+
+      <div class="game-thumb-grid">
+        <button id="start-btn" type="button" class="game-thumb-btn thumb-obby">
+          <span class="thumb-art" aria-hidden="true">
+            <svg viewBox="0 0 100 74" fill="none">
+              <rect x="6" y="48" width="88" height="18" rx="6" fill="#15803d" />
+              <rect x="6" y="44" width="88" height="10" rx="5" fill="#4ade80" />
+              <rect x="16" y="14" width="24" height="32" rx="5" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" />
+              <rect x="44" y="10" width="24" height="36" rx="5" fill="#3b82f6" stroke="#ffffff" stroke-width="2.5" />
+              <rect x="72" y="16" width="18" height="30" rx="5" fill="#fbbf24" stroke="#ffffff" stroke-width="2.5" />
+              <circle cx="56" cy="28" r="5" fill="#fde047" />
+            </svg>
+          </span>
+          <span class="thumb-title">Διαδρομή Obby</span>
+          <span class="thumb-tag">3D Runner ▶</span>
+        </button>
+
+        <button id="start-rpg-btn" type="button" class="game-thumb-btn thumb-mario">
+          <span class="thumb-art" aria-hidden="true">
+            <svg viewBox="0 0 100 74" fill="none">
+              <rect x="6" y="52" width="88" height="16" rx="5" fill="#b45309" />
+              <rect x="6" y="48" width="88" height="8" rx="4" fill="#22c55e" />
+              <rect x="34" y="14" width="30" height="28" rx="6" fill="#fbbf24" stroke="#78350f" stroke-width="2.5" />
+              <text x="49" y="35" text-anchor="middle" fill="#78350f" font-size="20" font-weight="800" font-family="Fredoka, sans-serif">?</text>
+              <circle cx="78" cy="24" r="9" fill="#fde047" stroke="#b45309" stroke-width="2" />
+              <rect x="14" y="30" width="14" height="18" rx="3" fill="#16a34a" stroke="#14532d" stroke-width="2" />
+            </svg>
+          </span>
+          <span class="thumb-title">Περιπέτεια Mario</span>
+          <span class="thumb-tag">Platformer ▶</span>
+        </button>
+
+        <button id="start-propaideia-btn" type="button" class="game-thumb-btn thumb-propaideia">
+          <span class="thumb-art" aria-hidden="true">
+            <svg viewBox="0 0 100 74" fill="none">
+              <rect x="10" y="12" width="36" height="36" rx="9" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5" />
+              <text x="28" y="37" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800" font-family="Fredoka, sans-serif">×</text>
+              <rect x="54" y="12" width="36" height="36" rx="9" fill="#fbbf24" stroke="#ffffff" stroke-width="2.5" />
+              <text x="72" y="37" text-anchor="middle" fill="#78350f" font-size="20" font-weight="800" font-family="Fredoka, sans-serif">12</text>
+              <rect x="20" y="50" width="60" height="16" rx="8" fill="#10b981" stroke="#ffffff" stroke-width="2.5" />
+              <text x="50" y="62" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="Fredoka, sans-serif">QUIZ 60"</text>
+            </svg>
+          </span>
+          <span class="thumb-title">PRO-ΠΑΙΔΕΙΑ</span>
+          <span class="thumb-tag">Ταχύτητα ▶</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Screen -->
+  <div id="rules-screen" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="roblox-card rules-card">
+      <div class="badge">ΚΑΝΟΝΕΣ</div>
+      <h2 id="rules-title" class="screen-title">Πώς παίζεται</h2>
+      <ul class="rules-list">
+        <li>
+          <strong>Στόχος:</strong> Λύσε την πράξη προπαίδειας και μπες στη σωστή πόρτα μέσα σε 5 δευτερόλεπτα.
+        </li>
+        <li>
+          <strong>Κίνηση:</strong> Άλλαξε λωρίδα με <code>←</code> <code>→</code> (ή <code>A</code> <code>D</code>) σε desktop, ή με τα κουμπιά κατεύθυνσης σε mobile.
+        </li>
+        <li>
+          <strong>Γρήγορο πέρασμα:</strong> Πάτησε <code>↑</code> / <code>W</code> (ή το πάνω βέλος σε mobile) για να περάσεις αμέσως και να πάρεις μπόνους πόντους.
+        </li>
+        <li>
+          <strong>Ζωές &amp; Σερί:</strong> Έχεις 3 ζωές. Κάθε συνεχόμενη σωστή απάντηση δίνει επιπλέον πόντους!
+        </li>
+      </ul>
+      <button id="rules-close-btn" type="button" class="roblox-btn green-btn">ΚΑΤΑΛΑΒΑ ✓</button>
+    </div>
+  </div>
+
+  <!-- Settings Screen -->
+  <div id="settings-screen" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="roblox-card settings-card">
+      <div class="badge">ΡΥΘΜΙΣΕΙΣ</div>
+      <h2 id="settings-title" class="screen-title">Ρυθμίσεις</h2>
+
+      <div class="setting-group">
+        <div class="char-label">Χαρακτήρας</div>
+        <div class="char-grid-icons">
+          <button type="button" class="char-btn char-icon-btn selected" data-char="boy" aria-label="Αγόρι">👦</button>
+          <button type="button" class="char-btn char-icon-btn" data-char="girl" aria-label="Κορίτσι">👧</button>
+          <button type="button" class="char-btn char-icon-btn" data-char="cat" aria-label="Γάτα όρθια">🐱</button>
+          <button type="button" class="char-btn char-icon-btn" data-char="hotdog" aria-label="Hotdog">🌭</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="char-label">Δυσκολία Προπαίδειας</div>
+        <div class="diff-grid">
+          <button type="button" class="diff-btn selected" data-diff="easy">Εύκολο<br /><span>1 έως 5</span></button>
+          <button type="button" class="diff-btn" data-diff="hard">Δύσκολο<br /><span>1 έως 10</span></button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="char-label">Ήχος</div>
+        <div class="diff-grid">
+          <button type="button" class="sound-btn selected" data-sound="on">Με Ήχους</button>
+          <button type="button" class="sound-btn" data-sound="off">Χωρίς Ήχους</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="char-label">Θέση Κουμπιών (Mobile)</div>
+        <div class="diff-grid">
+          <button type="button" class="ctrl-mode-btn" data-ctrl="one-left">Αριστερά<br /><span>Αριστερόχειρας</span></button>
+          <button type="button" class="ctrl-mode-btn selected" data-ctrl="one-right">Δεξιά<br /><span>Δεξιόχειρας</span></button>
+        </div>
+      </div>
+
+      <button id="settings-close-btn" type="button" class="roblox-btn green-btn">ΕΝΤΑΞΕΙ ✓</button>
+    </div>
+  </div>
+
+  <!-- Pause Screen -->
+  <div id="pause-screen" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="roblox-card pause-card">
+      <div class="badge">ΠΑΥΣΗ</div>
+      <h2 id="pause-title" class="screen-title">Παύση</h2>
+      <p id="pause-stats" class="pause-stats">Γύρος 1 &bull; Σκορ: 0</p>
+      <div class="start-actions">
+        <button id="resume-btn" type="button" class="roblox-btn green-btn">
+          ΣΥΝΕΧΕΙΑ
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4" />
+          </svg>
+        </button>
+        <button id="home-btn" type="button" class="roblox-btn blue-btn">ΑΡΧΙΚΟ ΜΕΝΟΥ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaderboard Screen (Top 10) -->
+  <div id="leaderboard-screen" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
+    <div class="roblox-card leaderboard-card">
+      <div class="badge gold-badge">TOP 10</div>
+      <h2 id="leaderboard-title" class="screen-title">Κορυφαίοι 10</h2>
+      <div id="leaderboard-list" class="leaderboard-list"></div>
+      <button id="leaderboard-close-btn" type="button" class="roblox-btn green-btn">ΚΛΕΙΣΙΜΟ ✓</button>
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameover-screen" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+    <div class="roblox-card gameover-card">
+      <div class="badge red-badge">GAME OVER</div>
+      <h2 id="gameover-title" class="screen-title">Έπεσες στο κενό!</h2>
+      <p class="subtitle">Μην τα παρατάς, προσπάθησε ξανά!</p>
+      <div class="stats-box">
+        <div>Σκορ: <strong id="gameover-score">0</strong></div>
+        <div>Ρεκόρ: <strong id="gameover-highscore">0</strong></div>
+      </div>
+      <div id="new-record-go" class="new-record hidden">ΝΕΟ ΡΕΚΟΡ!</div>
+
+      <div id="highscore-name-box" class="highscore-name-box hidden">
+        <div class="name-prompt">Μπήκες στο Top 10! Γράψε το όνομά σου:</div>
+        <div class="name-input-row">
+          <input id="player-name-input" type="text" maxlength="16" placeholder="Όνομα παίκτη..." aria-label="Όνομα παίκτη" />
+          <button id="save-score-btn" type="button" class="roblox-btn blue-btn save-mini-btn">ΑΠΟΘΗΚΕΥΣΗ ✓</button>
+        </div>
+      </div>
+      <div id="save-score-confirm" class="save-confirm hidden" role="status">Αποθηκεύτηκε στο Top 10! ✓</div>
+
+      <div class="start-actions">
+        <button id="retry-btn" type="button" class="roblox-btn orange-btn">ΠΑΙΞΕ ΞΑΝΑ</button>
+        <button id="gameover-home-btn" type="button" class="roblox-btn blue-btn">ΑΡΧΙΚΟ ΜΕΝΟΥ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Screen -->
+  <div id="victory-screen" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="roblox-card victory-card">
+      <div class="badge gold-badge">ΝΙΚΗΤΗΣ!</div>
+      <h2 id="victory-title" class="screen-title">Μπράβο! Τα κατάφερες!</h2>
+      <p class="subtitle">Πέρασες όλες τις πόρτες της προπαίδειας!</p>
+      <div class="stats-box">
+        <div>Τελικό Σκορ: <strong id="victory-score">0</strong></div>
+        <div>Ρεκόρ: <strong id="victory-highscore">0</strong></div>
+      </div>
+      <div id="new-record-vic" class="new-record hidden">ΝΕΟ ΡΕΚΟΡ!</div>
+      <div class="start-actions">
+        <button id="play-again-btn" type="button" class="roblox-btn green-btn">ΝΕΟ ΠΑΙΧΝΙΔΙ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Voxel Math RPG Mode -->
+  <div id="rpg-root" class="rpg-root hidden">
+    <canvas id="rpg-canvas"></canvas>
+
+    <!-- RPG Top HUD -->
+    <div id="rpg-hud" class="rpg-hud">
+      <div class="rpg-hud-bar">
+        <span class="rpg-pill rpg-lv-pill">
+          <span>Lv.<strong id="rpg-level">1</strong></span>
+          <span class="rpg-xp-track" aria-hidden="true"><span id="rpg-xp-fill" class="rpg-xp-fill"></span></span>
+        </span>
+        <span class="rpg-pill rpg-hp-pill" aria-label="Ζωή Ήρωα">
+          <span id="rpg-hero-hp">❤️❤️❤️</span>
+        </span>
+        <span class="rpg-pill rpg-coin-pill">
+          <svg class="inline-svg gold-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+          </svg>
+          <strong id="rpg-coins">0</strong>
+        </span>
+        <span id="rpg-combo-pill" class="rpg-pill rpg-combo-pill hidden">
+          🔥 ×<strong id="rpg-combo">1</strong> <span id="rpg-mult" class="rpg-mult">×2</span>
+        </span>
+        <span id="rpg-power-pill" class="rpg-pill rpg-power-pill hidden"></span>
+      </div>
+
+      <div class="rpg-hud-actions">
+        <button id="rpg-hub-btn" type="button" class="rpg-icon-btn" aria-label="Αποστολές και Ρεκόρ">
+          <span>🏆</span>
+        </button>
+        <button id="rpg-mute-btn" type="button" class="icon-btn" aria-label="Ήχος">
+          <svg id="rpg-sound-on" class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          </svg>
+          <svg id="rpg-sound-off" class="icon-svg hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+            <line x1="22" y1="9" x2="16" y2="15" />
+            <line x1="16" y1="9" x2="22" y2="15" />
+          </svg>
+        </button>
+        <button id="rpg-home-btn" type="button" class="icon-btn" aria-label="Αρχικό Μενού">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Zone & Wander Hint -->
+    <div id="rpg-zone-pill" class="rpg-zone-pill">Κόσμος 1: Πράσινη Κοιλάδα</div>
+    <div id="rpg-wander-hint" class="rpg-wander-hint">Κίνηση: ← → (A/D) &bull; Άλμα: ↑ / W / Space &bull; Σωλήνας: ↓ / S</div>
+    <button id="rpg-pipe-hint" type="button" class="rpg-pipe-hint hidden">⬇️ Μυστικός Σωλήνας! (Πάτα ↓)</button>
+
+    <!-- Level Up / Achievement Toast -->
+    <div id="rpg-levelup-banner" class="rpg-levelup-banner hidden" role="status" aria-live="polite">
+      LEVEL UP! Επίπεδο <span id="rpg-levelup-num">2</span>!
+    </div>
+    <div id="rpg-toast" class="rpg-toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Battle / Treasure Gate Modal -->
+    <div id="rpg-battle-modal" class="rpg-battle-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rpg-enemy-name">
+      <div id="rpg-battle-card" class="roblox-card rpg-battle-card">
+        <div class="rpg-enemy-header">
+          <span id="rpg-enemy-badge" class="badge">ΜΑΧΗ</span>
+          <h3 id="rpg-enemy-name" class="rpg-enemy-name">Slime</h3>
+        </div>
+        <div id="rpg-enemy-bars" class="rpg-enemy-bars"></div>
+        <div id="rpg-crit-wrap" class="rpg-crit-wrap">
+          <div class="rpg-crit-label">⚡ Γρήγορη Απάντηση = CRITICAL (2×)!</div>
+          <div class="rpg-crit-track"><div id="rpg-crit-fill" class="rpg-crit-fill"></div></div>
+        </div>
+        <div id="rpg-boss-warn" class="rpg-boss-warn hidden">🔥 Ο Δράκος ετοιμάζει Πύρινη Ανάσα! Λύσε γρήγορα!</div>
+        <div id="rpg-prompt" class="rpg-prompt" aria-live="polite">3 × 4 = ?</div>
+        <div class="rpg-input-wrap">
+          <input id="rpg-answer-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="?" aria-label="Απάντηση προπαίδειας" />
+        </div>
+        <div id="rpg-hint" class="rpg-hint hidden" role="status"></div>
+        <div id="rpg-keypad" class="rpg-keypad" aria-label="Αριθμητικό πληκτρολόγιο">
+          <button type="button" class="rpg-key" data-key="1">1</button>
+          <button type="button" class="rpg-key" data-key="2">2</button>
+          <button type="button" class="rpg-key" data-key="3">3</button>
+          <button type="button" class="rpg-key" data-key="4">4</button>
+          <button type="button" class="rpg-key" data-key="5">5</button>
+          <button type="button" class="rpg-key" data-key="6">6</button>
+          <button type="button" class="rpg-key" data-key="7">7</button>
+          <button type="button" class="rpg-key" data-key="8">8</button>
+          <button type="button" class="rpg-key" data-key="9">9</button>
+          <button type="button" class="rpg-key rpg-key-back" data-key="back" aria-label="Διαγραφή">⌫</button>
+          <button type="button" class="rpg-key" data-key="0">0</button>
+          <button type="button" class="rpg-key rpg-key-go" data-key="go" aria-label="Επίθεση">⚔️</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RPG Victory / Game Over Modal -->
+    <div id="rpg-end-modal" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="rpg-end-title">
+      <div class="roblox-card">
+        <div id="rpg-end-badge" class="badge gold-badge">ΝΙΚΗ!</div>
+        <h2 id="rpg-end-title" class="screen-title">Νίκησες τον Δράκο!</h2>
+        <p id="rpg-end-sub" class="subtitle">Έσωσες το βασίλειο της προπαίδειας!</p>
+        <div id="rpg-end-stars" class="rpg-end-stars hidden">⭐⭐⭐</div>
+        <div class="stats-box">
+          <div>Νομίσματα: <strong id="rpg-end-coins">0</strong></div>
+          <div>Max Combo: <strong id="rpg-end-combo">0</strong></div>
+          <div>Αστέρια: <strong id="rpg-end-star-count">0</strong></div>
+        </div>
+        <div class="rpg-name-row">
+          <label for="rpg-player-name">Όνομα για Ρεκόρ:</label>
+          <input id="rpg-player-name" type="text" maxlength="14" placeholder="Mario" />
+        </div>
+        <div class="start-actions">
+          <button id="rpg-replay-btn" type="button" class="roblox-btn green-btn">ΠΑΙΞΕ ΞΑΝΑ</button>
+          <button id="rpg-end-home-btn" type="button" class="roblox-btn blue-btn">ΑΡΧΙΚΟ ΜΕΝΟΥ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quests, Badges & Leaderboard Modal -->
+    <div id="rpg-hub-modal" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="rpg-hub-title">
+      <div class="roblox-card rpg-hub-card">
+        <h2 id="rpg-hub-title" class="screen-title">Πρόοδος Ήρωα</h2>
+        <div class="rpg-tabs" role="tablist">
+          <button type="button" class="rpg-tab active" data-tab="quests">Αποστολές</button>
+          <button type="button" class="rpg-tab" data-tab="badges">Τρόπαια</button>
+          <button type="button" class="rpg-tab" data-tab="scores">Ρεκόρ</button>
+        </div>
+        <div id="rpg-tab-quests" class="rpg-tab-panel"></div>
+        <div id="rpg-tab-badges" class="rpg-tab-panel hidden"></div>
+        <div id="rpg-tab-scores" class="rpg-tab-panel hidden"></div>
+        <button id="rpg-hub-close-btn" type="button" class="roblox-btn green-btn">ΕΠΙΣΤΡΟΦΗ ✓</button>
+      </div>
+    </div>
+
+    <!-- Mobile Platformer Controls (Left/Right on left, Jump/Fire on right) -->
+    <div id="rpg-touch-pad" class="rpg-touch-pad">
+      <div class="rpg-move-pad">
+        <button type="button" class="touch-btn rpg-move-btn" data-dir="left" aria-label="Αριστερά">
+          <svg class="touch-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
+        </button>
+        <button type="button" class="touch-btn rpg-move-btn" data-dir="right" aria-label="Δεξιά">
+          <svg class="touch-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+        </button>
+      </div>
+      <div class="rpg-action-pad">
+        <button id="rpg-fire-btn" type="button" class="touch-btn rpg-fire-btn hidden" aria-label="Φωτιά">🔥</button>
+        <button type="button" class="touch-btn boost-btn rpg-jump-btn" data-dir="up" aria-label="Άλμα">
+          <svg class="touch-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15" /></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRO-ΠΑΙΔΕΙΑ Quiz Mode -->
+  <div id="propaideia-root" class="prop-root hidden">
+    <!-- Setup / Level Select Overlay -->
+    <div id="prop-menu-overlay" class="overlay-screen">
+      <div class="roblox-card prop-setup-card">
+        <div class="prop-card-top">
+          <span class="badge prop-purple-badge">PRO-ΠΑΙΔΕΙΑ</span>
+          <button id="prop-menu-close-btn" type="button" class="prop-close-x" aria-label="Επιστροφή στο αρχικό μενού">✕</button>
+        </div>
+        <h2 class="screen-title">Εξάσκηση Προπαίδειας</h2>
+
+        <div class="prop-section-label">Επίπεδο (1–12)</div>
+        <div id="prop-lvl-grid" class="prop-lvl-grid"></div>
+
+        <div class="prop-section-label">Τρόπος Παιχνιδιού</div>
+        <div class="diff-grid prop-mode-grid">
+          <button id="prop-m-choice" type="button" class="diff-btn selected" data-prop-mode="choice">Επιλογές</button>
+          <button id="prop-m-write" type="button" class="diff-btn" data-prop-mode="write">Γράψιμο</button>
+        </div>
+
+        <div id="prop-start-rec" class="prop-hiscore-pill">
+          <span class="prop-hiscore-main">Ρεκόρ: 0 🏆</span>
+          <span id="prop-start-rec-mode" class="prop-hiscore-mode">Επιλογές</span>
+        </div>
+
+        <div class="start-actions">
+          <button id="prop-start-btn" type="button" class="roblox-btn green-btn">ΠΑΙΞΕ ▶</button>
+          <button id="prop-home-menu-btn" type="button" class="roblox-btn blue-btn">ΑΡΧΙΚΟ ΜΕΝΟΥ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- End of Round Overlay -->
+    <div id="prop-end-overlay" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="prop-end-title">
+      <div class="roblox-card prop-end-card">
+        <div class="badge gold-badge">ΤΕΛΟΣ ΠΑΙΧΝΙΔΙΟΥ!</div>
+        <h2 id="prop-end-title" class="screen-title">Το παιχνίδι ολοκληρώθηκε!</h2>
+        <p id="prop-end-message" class="subtitle">Δες πώς τα πήγες σε αυτό το παιχνίδι.</p>
+        <div class="stats-box">
+          <div>Σκορ: <strong id="prop-end-score">0</strong></div>
+          <div>Ρεκόρ: <strong id="prop-end-highscore">0</strong></div>
+        </div>
+        <div id="prop-end-badge" class="new-record hidden">ΝΕΟ ΡΕΚΟΡ!</div>
+        <div class="start-actions">
+          <button id="prop-replay-btn" type="button" class="roblox-btn green-btn">ΠΑΙΞΕ ΞΑΝΑ</button>
+          <button id="prop-change-lvl-btn" type="button" class="roblox-btn orange-btn">ΑΛΛΑΓΗ ΕΠΙΠΕΔΟΥ</button>
+          <button id="prop-end-home-btn" type="button" class="roblox-btn blue-btn">ΑΡΧΙΚΟ ΜΕΝΟΥ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Game Shell -->
+    <div class="prop-shell">
+      <header class="prop-hud">
+        <div class="prop-hud-left">
+          <button id="prop-back-btn" type="button" class="icon-btn" aria-label="Επιλογή Επιπέδου" title="Επιλογή Επιπέδου">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+          <button id="prop-home-btn" type="button" class="icon-btn" aria-label="Αρχικό Μενού" title="Αρχικό Μενού">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+            </svg>
+          </button>
+          <button id="prop-sound-btn" type="button" class="icon-btn" aria-label="Ήχος" title="Ήχος">
+            <svg id="prop-sound-on" class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            </svg>
+            <svg id="prop-sound-off" class="icon-svg hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+              <line x1="22" y1="9" x2="16" y2="15" />
+              <line x1="16" y1="9" x2="22" y2="15" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="prop-hud-stats">
+          <div class="prop-pill prop-pill-time">
+            <span class="prop-pill-label">Χρόνος</span>
+            <strong id="prop-timer" class="prop-pill-val">60</strong>
+          </div>
+          <div id="prop-score-pill" class="prop-pill prop-pill-score">
+            <span id="prop-score-burst" class="prop-score-burst">+10</span>
+            <span class="prop-pill-label">Σκορ</span>
+            <strong id="prop-score" class="prop-pill-val">0</strong>
+          </div>
+          <div class="prop-pill prop-pill-record">
+            <span class="prop-pill-label">Ρεκόρ</span>
+            <strong id="prop-top-s" class="prop-pill-val">0</strong>
+          </div>
+        </div>
+      </header>
+
+      <div class="prop-meta-bar">
+        <span id="prop-meta-pill" class="prop-meta-pill">Επιλογές &bull; Επίπεδο 1</span>
+      </div>
+
+      <main class="prop-stage">
+        <div class="prop-question-card">
+          <div id="prop-question" class="prop-question" aria-live="polite">? × ?</div>
+          <div id="prop-input-display" class="prop-input-display hidden" aria-live="polite"></div>
+          <div id="prop-bonus-burst" class="prop-bonus-burst">BONUS +50!</div>
+          <div id="prop-error-burst" class="prop-error-burst">Ωχ!</div>
+        </div>
+      </main>
+
+      <section class="prop-controls">
+        <div id="prop-ui-choice" class="prop-grid-options">
+          <button type="button" class="prop-btn prop-btn-opt">-</button>
+          <button type="button" class="prop-btn prop-btn-opt">-</button>
+          <button type="button" class="prop-btn prop-btn-opt">-</button>
+          <button type="button" class="prop-btn prop-btn-opt">-</button>
+        </div>
+
+        <div id="prop-ui-write" class="prop-grid-numpad hidden"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Three.js & Confetti CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+  <script src="rpg.js"></script>
+  <script src="propaideia.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
